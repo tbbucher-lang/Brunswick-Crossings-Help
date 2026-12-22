@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,8 +21,6 @@
       --text: #223026;
       --muted: #5c6e60;
       --border: #dce5db;
-      --gold: #c9972e;
-      --gold-bg: #fdf6e3;
       --radius: 14px;
       --shadow: 0 2px 10px rgba(34, 48, 38, 0.06);
     }
@@ -46,7 +43,7 @@
     header {
       background: var(--sage);
       color: #fff;
-      padding: 16px 18px 14px;
+      padding: 16px 18px;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -92,35 +89,6 @@
       opacity: 0.9;
     }
 
-    /* 3-Month Rollout Toggle */
-    .rollout-bar {
-      max-width: 680px;
-      margin: 12px auto 0;
-      display: flex;
-      background: rgba(255, 255, 255, 0.16);
-      border-radius: 999px;
-      padding: 3px;
-      gap: 2px;
-    }
-
-    .rollout-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 8px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-
-    .rollout-btn.active {
-      background: #fff;
-      color: var(--sage-dark);
-    }
-
     main {
       max-width: 680px;
       margin: 0 auto;
@@ -133,16 +101,6 @@
 
     .view.active {
       display: block;
-    }
-
-    .mode-note {
-      background: var(--sage-light);
-      color: var(--sage-dark);
-      font-size: 12.5px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      margin-bottom: 12px;
-      font-weight: 500;
     }
 
     /* Category Pills */
@@ -255,68 +213,6 @@
       background: transparent;
       color: var(--sage-dark);
       border: 1px solid var(--sage);
-    }
-
-    /* Sponsor Card */
-    .sponsor-card {
-      background: #fffdf7;
-      border: 1px dashed var(--gold);
-      border-radius: var(--radius);
-      padding: 13px 15px;
-      margin-bottom: 12px;
-    }
-
-    .sponsor-label {
-      font-size: 10.5px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--gold);
-      margin-bottom: 4px;
-    }
-
-    .sponsor-card h4 {
-      font-size: 15px;
-      margin-bottom: 3px;
-    }
-
-    .sponsor-card p {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    /* Helpers */
-    .upgrade-banner {
-      background: var(--gold-bg);
-      border: 1px solid #edd9a3;
-      border-radius: var(--radius);
-      padding: 14px 15px;
-      margin-bottom: 14px;
-    }
-
-    .upgrade-banner h3 {
-      font-size: 15px;
-      color: #7c5b14;
-      margin-bottom: 4px;
-    }
-
-    .upgrade-banner p {
-      font-size: 13px;
-      color: #7c5b14;
-      margin-bottom: 10px;
-    }
-
-    .badge-gold {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--gold-bg);
-      color: #8a6412;
-      border: 1px solid #ebd28f;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
     }
 
     /* Form */
@@ -448,19 +344,9 @@
         </div>
       </div>
     </div>
-
-    <div class="rollout-bar" role="tablist" aria-label="Rollout phase">
-      <button class="rollout-btn active" data-month="1">Month 1</button>
-      <button class="rollout-btn" data-month="2">Month 2</button>
-      <button class="rollout-btn" data-month="3">Month 3</button>
-    </div>
   </header>
 
   <main>
-    <div class="mode-note" id="modeNote">
-      Month 1 (Free Beta): All requests and helper listings are 100% free while building our neighborhood board.
-    </div>
-
     <!-- TAB 1: NEED HELP FEED -->
     <section id="view-feed" class="view active">
       <div class="filters" id="categoryFilters">
@@ -474,11 +360,6 @@
 
     <!-- TAB 2: HELPERS DIRECTORY -->
     <section id="view-helpers" class="view">
-      <div class="upgrade-banner" id="helperUpgradeBanner" style="display:none;">
-        <h3>Become a Verified Helper ($5/mo)</h3>
-        <p>Stand out with the gold Verified Neighbor badge and get instant text alerts when new jobs are posted.</p>
-        <button class="btn" onclick="showToast('Demo: Helper upgrade flow opened')">Upgrade to Verified</button>
-      </div>
       <div id="helpersList"></div>
     </section>
 
@@ -578,26 +459,22 @@
       {
         name: "Mike L.",
         specialty: "Trash & Haul • Pickup Truck",
-        bio: "Available evenings and weekends for dump runs, furniture moves, and heavy lifting.",
-        verified: true
+        bio: "Available evenings and weekends for dump runs, furniture moves, and heavy lifting."
       },
       {
         name: "Hannah B.",
         specialty: "Dog Services • Pet Sitting",
-        bio: "Work from home in Brunswick Crossing. Experienced with large dogs and midday walks.",
-        verified: true
+        bio: "Work from home in Brunswick Crossing. Experienced with large dogs and midday walks."
       },
       {
         name: "Carlos G.",
         specialty: "Rides & Carpool • Airport Drops",
-        bio: "Early-morning rides to MARC, Dulles (IAD), and BWI with flexible scheduling.",
-        verified: false
+        bio: "Early-morning rides to MARC, Dulles (IAD), and BWI with flexible scheduling."
       }
     ];
 
     let posts = JSON.parse(localStorage.getItem("crossinghelp_posts") || "null") || DEFAULT_POSTS;
     let currentCategory = "All";
-    let currentMonth = 1;
 
     function savePosts() {
       localStorage.setItem("crossinghelp_posts", JSON.stringify(posts));
@@ -624,16 +501,6 @@
 
       let html = "";
 
-      if (currentMonth >= 2) {
-        html += `
-          <div class="sponsor-card">
-            <div class="sponsor-label">Founder Sponsor • $50/mo</div>
-            <h4>Potomac Valley Lawn & Snow</h4>
-            <p>Serving Brunswick Crossing neighbors since 2018. Free quotes for spring cleanup & mowing.</p>
-          </div>
-        `;
-      }
-
       if (filtered.length === 0) {
         html += `<div class="card"><p style="margin:0;">No requests in this category yet. Be the first to post!</p></div>`;
       } else {
@@ -659,17 +526,12 @@
     }
 
     function renderHelpers() {
-      const banner = document.getElementById("helperUpgradeBanner");
-      banner.style.display = currentMonth >= 3 ? "block" : "none";
-
       const container = document.getElementById("helpersList");
       container.innerHTML = HELPERS.map(h => `
         <article class="card">
           <div class="card-header">
             <strong style="font-size:16px;">${escapeHtml(h.name)}</strong>
-            ${h.verified && currentMonth >= 3
-              ? `<span class="badge-gold">★ Verified Neighbor • ⚡</span>`
-              : `<span class="tag">Local Helper</span>`}
+            <span class="tag">Local Helper</span>
           </div>
           <p style="font-weight:600; color:var(--sage-dark); margin-bottom:4px;">${escapeHtml(h.specialty)}</p>
           <p style="margin-bottom:10px;">${escapeHtml(h.bio)}</p>
@@ -716,24 +578,6 @@
       });
     });
 
-    // Month rollout toggle
-    const MODE_NOTES = {
-      1: "Month 1 (Free Beta): All requests and helper listings are 100% free while building our neighborhood board.",
-      2: "Month 2 (Sponsors Active): Founder Sponsor cards ($50/mo) appear in the feed while neighbor posts stay free.",
-      3: "Month 3 (Full Rollout): Founder Sponsors + $5/mo Verified Helper badges and instant alerts are enabled."
-    };
-
-    document.querySelectorAll(".rollout-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".rollout-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentMonth = Number(btn.dataset.month);
-        document.getElementById("modeNote").textContent = MODE_NOTES[currentMonth];
-        renderFeed();
-        renderHelpers();
-      });
-    });
-
     // Post form submit
     document.getElementById("postForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -763,7 +607,4 @@
   </script>
 </body>
 </html>
-
-
-
 

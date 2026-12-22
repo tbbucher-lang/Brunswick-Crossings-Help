@@ -1,6 +1,769 @@
-<web_code_canvas:generate_web_app>
-{
-"language": "HTML",
-"query": "Build a modern, mobile-first Progressive Web App (PWA) prototype for a hyper-local neighborhood favor and gig board called 'CrossingHelp' (a trusted hub for Brunswick Crossing neighbors). Design it with a clean, warm, community-focused aesthetic using soft sage green, warm white backgrounds, slate text, and rounded card components suitable for phones. Include:\n1. Top header with the 'CrossingHelp' logo, a small 'Verified Neighborhood' badge, and a toggle/pill to simulate the 3-Month Rollout Mode: 'Month 1: Free Launch', 'Month 2: Local Sponsors', 'Month 3: Verified Helpers ($5/mo)'.\n2. Simple bottom navigation bar with 3 tabs: 'Need Help' (job/favor requests feed), 'Helpers' (directory of trusted neighbors offering services), and '+ Post' (form to submit a new request or offer).\n3. 'Need Help' tab: Category filter chips ('All', 'Trash & Haul', 'Rides & Carpool', 'Dog Services'). Display realistic sample cards (e.g., bulk couch haul to dump, early morning BWI carpool/gas-share, weekend dog walking) showing title, category badge, neighbor first name & street/area, time needed, offered pay/tip, and a 'Message / Offer Help' button that opens a quick contact modal (with a note that payment is direct via cash/Venmo/Zelle).\n4. 'Helpers' tab: Directory of neighbors offering services (e.g., pickup truck for trash runs, reliable airport rides, experienced dog sitter) with star ratings and completed favors count. In Month 3 mode, highlight top helpers with a golden 'Verified Helper' badge, instant alert icon, and an 'Upgrade to Verified ($5/mo)' banner card with a mock Stripe checkout modal.\n5. Month 2 & Month 3 mode feature: Clean, non-intrusive 'Local Neighbor Sponsor' banner cards interspersed in the feed and footer (e.g., local lawn care, pet grooming, realtor) with a 'Claim Founder Sponsor Spot ($50/mo)' button that opens a quick inquiry modal.\n6. A clean 'Neighborhood Access Code' quick-demo banner or lock toggle showing how residents verify they live in the neighborhood (e.g., demo code 'BC2026').\nMake everything interactive in-memory so the user can actually submit a new post, filter categories, toggle between Month 1/2/3 rollout views to see monetization appear live, and click contact/sponsor/upgrade buttons."
-}
-</web_code_canvas:generate_web_app>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#6f8f72" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="CrossingHelp" />
+  <title>CrossingHelp — Brunswick Crossing Neighbor Network</title>
+
+  <!-- Inline PWA Manifest -->
+  <link rel="manifest" href="data:application/manifest+json,{"name":"CrossingHelp","short_name":"CrossingHelp","start_url":".","display":"standalone","background_color":"%23f4f7f3","theme_color":"%236f8f72"}" />
+
+  <style>
+    :root {
+      --bg: #f4f7f3;
+      --surface: #ffffff;
+      --sage: #6f8f72;
+      --sage-dark: #547057;
+      --sage-light: #e5ede4;
+      --text: #223026;
+      --muted: #5c6e60;
+      --border: #dce5db;
+      --gold: #c9972e;
+      --gold-bg: #fdf6e3;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(34, 48, 38, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--sage);
+      color: #fff;
+      padding: 16px 18px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .header-top {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+    }
+
+    .brand h1 {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .brand p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    /* 3-Month Rollout Toggle */
+    .rollout-bar {
+      max-width: 680px;
+      margin: 12px auto 0;
+      display: flex;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .rollout-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .rollout-btn.active {
+      background: #fff;
+      color: var(--sage-dark);
+    }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .mode-note {
+      background: var(--sage-light);
+      color: var(--sage-dark);
+      font-size: 12.5px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+
+    /* Category Pills */
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #fff;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--sage-dark);
+      background: var(--sage-light);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .time {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 5px;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .neighbor-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--sage);
+      color: #fff;
+    }
+
+    .btn:hover {
+      background: var(--sage-dark);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--sage-dark);
+      border: 1px solid var(--sage);
+    }
+
+    /* Sponsor Card */
+    .sponsor-card {
+      background: #fffdf7;
+      border: 1px dashed var(--gold);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+
+    .sponsor-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .sponsor-card h4 {
+      font-size: 15px;
+      margin-bottom: 3px;
+    }
+
+    .sponsor-card p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Helpers */
+    .upgrade-banner {
+      background: var(--gold-bg);
+      border: 1px solid #edd9a3;
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      margin-bottom: 14px;
+    }
+
+    .upgrade-banner h3 {
+      font-size: 15px;
+      color: #7c5b14;
+      margin-bottom: 4px;
+    }
+
+    .upgrade-banner p {
+      font-size: 13px;
+      color: #7c5b14;
+      margin-bottom: 10px;
+    }
+
+    .badge-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--gold-bg);
+      color: #8a6412;
+      border: 1px solid #ebd28f;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    /* Bottom Navigation */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-btn span.icon {
+      font-size: 19px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--sage-dark);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 30, 22, 0.5);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 520px;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal h3 {
+      margin-bottom: 6px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <div class="logo">CH</div>
+        <div>
+          <h1>CrossingHelp</h1>
+          <p>Brunswick Crossing Neighbor Network</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rollout-bar" role="tablist" aria-label="Rollout phase">
+      <button class="rollout-btn active" data-month="1">Month 1</button>
+      <button class="rollout-btn" data-month="2">Month 2</button>
+      <button class="rollout-btn" data-month="3">Month 3</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="mode-note" id="modeNote">
+      Month 1 (Free Beta): All requests and helper listings are 100% free while building our neighborhood board.
+    </div>
+
+    <!-- TAB 1: NEED HELP FEED -->
+    <section id="view-feed" class="view active">
+      <div class="filters" id="categoryFilters">
+        <button class="pill active" data-cat="All">All</button>
+        <button class="pill" data-cat="Trash & Haul">Trash & Haul</button>
+        <button class="pill" data-cat="Rides & Carpool">Rides & Carpool</button>
+        <button class="pill" data-cat="Dog Services">Dog Services</button>
+      </div>
+      <div id="feedList"></div>
+    </section>
+
+    <!-- TAB 2: HELPERS DIRECTORY -->
+    <section id="view-helpers" class="view">
+      <div class="upgrade-banner" id="helperUpgradeBanner" style="display:none;">
+        <h3>Become a Verified Helper ($5/mo)</h3>
+        <p>Stand out with the gold Verified Neighbor badge and get instant text alerts when new jobs are posted.</p>
+        <button class="btn" onclick="showToast('Demo: Helper upgrade flow opened')">Upgrade to Verified</button>
+      </div>
+      <div id="helpersList"></div>
+    </section>
+
+    <!-- TAB 3: POST REQUEST -->
+    <section id="view-post" class="view">
+      <div class="card">
+        <h3 style="margin-bottom: 12px;">Post a Neighbor Request</h3>
+        <form id="postForm">
+          <div class="form-group">
+            <label for="postCategory">Category</label>
+            <select id="postCategory" required>
+              <option value="Trash & Haul">Trash & Haul</option>
+              <option value="Rides & Carpool">Rides & Carpool</option>
+              <option value="Dog Services">Dog Services</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="postTitle">Title</label>
+            <input type="text" id="postTitle" placeholder="e.g., Need help hauling an old dresser" required />
+          </div>
+          <div class="form-group">
+            <label for="postDetails">Details</label>
+            <textarea id="postDetails" placeholder="Share timing, location street, or any helpful notes..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="postName">Your Name</label>
+            <input type="text" id="postName" placeholder="e.g., Sarah M." required />
+          </div>
+          <button type="submit" class="btn" style="width:100%;">Post to Feed</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="nav-btn active" data-tab="feed">
+      <span class="icon">🏠</span>
+      <span>Need Help</span>
+    </button>
+    <button class="nav-btn" data-tab="helpers">
+      <span class="icon">🤝</span>
+      <span>Helpers</span>
+    </button>
+    <button class="nav-btn" data-tab="post">
+      <span class="icon">＋</span>
+      <span>Post</span>
+    </button>
+  </nav>
+
+  <!-- Offer Help Modal -->
+  <div class="modal-backdrop" id="offerModal">
+    <div class="modal">
+      <h3>Offer Help</h3>
+      <p id="modalTargetTitle" style="font-size:13px; color:var(--muted); margin-bottom:10px;"></p>
+      <div class="form-group">
+        <label for="offerMsg">Message to Neighbor</label>
+        <textarea id="offerMsg" placeholder="Hi! I live nearby and can help with this..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button class="btn" onclick="sendOffer()">Send Message</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DEFAULT_POSTS = [
+      {
+        id: 1,
+        category: "Trash & Haul",
+        title: "Haul away broken patio chair & cardboard",
+        details: "Need someone with a pickup truck to run a quick load to the landfill this Saturday morning.",
+        name: "Dave R.",
+        time: "2h ago"
+      },
+      {
+        id: 2,
+        category: "Dog Services",
+        title: "Midday walk for friendly golden retriever",
+        details: "Working in DC this Thursday and need a 30-minute walk around noon near Souder Rd.",
+        name: "Amanda K.",
+        time: "4h ago"
+      },
+      {
+        id: 3,
+        category: "Rides & Carpool",
+        title: "Morning ride to Brunswick MARC train",
+        details: "Looking to split or share a quick drop-off for the 6:45 AM train next Tuesday–Thursday.",
+        name: "Marcus T.",
+        time: "1d ago"
+      }
+    ];
+
+    const HELPERS = [
+      {
+        name: "Mike L.",
+        specialty: "Trash & Haul • Pickup Truck",
+        bio: "Available evenings and weekends for dump runs, furniture moves, and heavy lifting.",
+        verified: true
+      },
+      {
+        name: "Hannah B.",
+        specialty: "Dog Services • Pet Sitting",
+        bio: "Work from home in Brunswick Crossing. Experienced with large dogs and midday walks.",
+        verified: true
+      },
+      {
+        name: "Carlos G.",
+        specialty: "Rides & Carpool • Airport Drops",
+        bio: "Early-morning rides to MARC, Dulles (IAD), and BWI with flexible scheduling.",
+        verified: false
+      }
+    ];
+
+    let posts = JSON.parse(localStorage.getItem("crossinghelp_posts") || "null") || DEFAULT_POSTS;
+    let currentCategory = "All";
+    let currentMonth = 1;
+
+    function savePosts() {
+      localStorage.setItem("crossinghelp_posts", JSON.stringify(posts));
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
+      }[m]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function renderFeed() {
+      const container = document.getElementById("feedList");
+      const filtered = currentCategory === "All"
+        ? posts
+        : posts.filter(p => p.category === currentCategory);
+
+      let html = "";
+
+      if (currentMonth >= 2) {
+        html += `
+          <div class="sponsor-card">
+            <div class="sponsor-label">Founder Sponsor • $50/mo</div>
+            <h4>Potomac Valley Lawn & Snow</h4>
+            <p>Serving Brunswick Crossing neighbors since 2018. Free quotes for spring cleanup & mowing.</p>
+          </div>
+        `;
+      }
+
+      if (filtered.length === 0) {
+        html += `<div class="card"><p style="margin:0;">No requests in this category yet. Be the first to post!</p></div>`;
+      } else {
+        filtered.forEach(p => {
+          html += `
+            <article class="card">
+              <div class="card-header">
+                <span class="tag">${escapeHtml(p.category)}</span>
+                <span class="time">${escapeHtml(p.time)}</span>
+              </div>
+              <h3>${escapeHtml(p.title)}</h3>
+              <p>${escapeHtml(p.details)}</p>
+              <div class="card-footer">
+                <span class="neighbor-name">${escapeHtml(p.name)}</span>
+                <button class="btn" onclick="openModal('${escapeHtml(p.title).replace(/'/g, "\\'")}', '${escapeHtml(p.name).replace(/'/g, "\\'")}')">Offer Help</button>
+              </div>
+            </article>
+          `;
+        });
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderHelpers() {
+      const banner = document.getElementById("helperUpgradeBanner");
+      banner.style.display = currentMonth >= 3 ? "block" : "none";
+
+      const container = document.getElementById("helpersList");
+      container.innerHTML = HELPERS.map(h => `
+        <article class="card">
+          <div class="card-header">
+            <strong style="font-size:16px;">${escapeHtml(h.name)}</strong>
+            ${h.verified && currentMonth >= 3
+              ? `<span class="badge-gold">★ Verified Neighbor • ⚡</span>`
+              : `<span class="tag">Local Helper</span>`}
+          </div>
+          <p style="font-weight:600; color:var(--sage-dark); margin-bottom:4px;">${escapeHtml(h.specialty)}</p>
+          <p style="margin-bottom:10px;">${escapeHtml(h.bio)}</p>
+          <div class="card-footer">
+            <span class="time">Brunswick Crossing</span>
+            <button class="btn btn-outline" onclick="showToast('Message sent to ${escapeHtml(h.name)}')">Message</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function openModal(title, name) {
+      document.getElementById("modalTargetTitle").textContent = `Re: "${title}" (${name})`;
+      document.getElementById("offerMsg").value = "";
+      document.getElementById("offerModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("offerModal").classList.remove("open");
+    }
+
+    function sendOffer() {
+      closeModal();
+      showToast("Offer sent! Your neighbor will be notified.");
+    }
+
+    // Tabs
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("view-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Category filters
+    document.querySelectorAll("#categoryFilters .pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll("#categoryFilters .pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        currentCategory = pill.dataset.cat;
+        renderFeed();
+      });
+    });
+
+    // Month rollout toggle
+    const MODE_NOTES = {
+      1: "Month 1 (Free Beta): All requests and helper listings are 100% free while building our neighborhood board.",
+      2: "Month 2 (Sponsors Active): Founder Sponsor cards ($50/mo) appear in the feed while neighbor posts stay free.",
+      3: "Month 3 (Full Rollout): Founder Sponsors + $5/mo Verified Helper badges and instant alerts are enabled."
+    };
+
+    document.querySelectorAll(".rollout-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".rollout-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMonth = Number(btn.dataset.month);
+        document.getElementById("modeNote").textContent = MODE_NOTES[currentMonth];
+        renderFeed();
+        renderHelpers();
+      });
+    });
+
+    // Post form submit
+    document.getElementById("postForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const newPost = {
+        id: Date.now(),
+        category: document.getElementById("postCategory").value,
+        title: document.getElementById("postTitle").value.trim(),
+        details: document.getElementById("postDetails").value.trim(),
+        name: document.getElementById("postName").value.trim(),
+        time: "Just now"
+      };
+      posts.unshift(newPost);
+      savePosts();
+      e.target.reset();
+      currentCategory = "All";
+      document.querySelectorAll("#categoryFilters .pill").forEach(p => {
+        p.classList.toggle("active", p.dataset.cat === "All");
+      });
+      renderFeed();
+      document.querySelector('.nav-btn[data-tab="feed"]').click();
+      showToast("Request posted to the feed!");
+    });
+
+    // Initial render
+    renderFeed();
+    renderHelpers();
+  </script>
+</body>
+</html>
+
+
+
+

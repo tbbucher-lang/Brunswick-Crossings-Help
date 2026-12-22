@@ -478,14 +478,16 @@
     }
 
     function escapeHtml(str) {
+          function escapeHtml(str) {
       return str.replace(/[&<>"']/g, (m) => ({
-        "&": "&",
-        "<": "<",
-        ">": ">",
-        '"': """,
-        "'": "'"
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
       }[m]));
     }
+
 
     function showToast(msg) {
       const el = document.getElementById("toast");
